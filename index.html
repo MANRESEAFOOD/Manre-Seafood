@@ -1,138 +1,191 @@
 <!DOCTYPE html>
 <html>
-
 <head>
-
-<title>MANRE SEAFOOD</title>
-
-<meta name="viewport" content="width=device-width, initial-scale=1">
-
-<style>
-
-body{
-font-family:Arial;
-padding:20px;
-}
-
-.menu{
-border:1px solid #ddd;
-padding:15px;
-margin-bottom:15px;
-border-radius:10px;
-}
-
-button{
-padding:10px;
-}
-
-</style>
-
+  <title>MANRE SEAFOOD</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body{font-family:Arial;margin:0;background:#f5fbff;color:#123}
+    header{background:#0e4c92;color:white;padding:25px;text-align:center}
+    .container{padding:15px}
+    h2{color:#0e4c92}
+    .menu{background:white;margin:12px 0;padding:15px;border-radius:14px;box-shadow:0 2px 8px #ddd}
+    button{background:#ff8c42;color:white;border:none;padding:10px 14px;border-radius:8px;margin-top:8px}
+    select,input,textarea{width:100%;padding:10px;margin-top:8px;border-radius:8px;border:1px solid #ccc}
+    #cart{background:white;padding:15px;border-radius:14px;box-shadow:0 2px 8px #ddd}
+    .total{font-weight:bold;font-size:20px}
+  </style>
 </head>
-
 <body>
 
-<h1>🐟 MANRE SEAFOOD</h1>
+<header>
+  <h1>🐟 MANRE SEAFOOD</h1>
+  <p>Seafood segar, enak, dan bikin nagih</p>
+</header>
 
-<p>Seafood segar dan bikin nagih.</p>
+<div class="container">
 
-<div class="menu">
+<h2>🍽️ Makanan Berat</h2>
+<div id="makananBerat"></div>
 
-<h3>🦐 Udang Goreng Tepung</h3>
+<h2>🥗 Lauk Tambahan</h2>
+<div id="laukTambahan"></div>
 
-<p>Rp25.000</p>
+<h2>🛒 Keranjang</h2>
+<div id="cart">
+  <ul id="cartList"></ul>
+  <p class="total">Total: Rp<span id="total">0</span></p>
 
-<button onclick="tambah('Udang Goreng Tepung')">
+  <input id="nama" placeholder="Nama pelanggan">
+  <textarea id="catatan" placeholder="Catatan tambahan"></textarea>
 
-Tambah
-
-</button>
-
+  <button onclick="kirimWA()">Kirim Pesanan ke WhatsApp</button>
 </div>
 
-<div class="menu">
-
-<h3>🐟 Ikan Bakar</h3>
-
-<p>Rp30.000</p>
-
-<button onclick="tambah('Ikan Bakar')">
-
-Tambah
-
-</button>
-
 </div>
-
-<div class="menu">
-
-<h3>🐚 Kerang Tumis</h3>
-
-<p>Rp22.000</p>
-
-<button onclick="tambah('Kerang Tumis')">
-
-Tambah
-
-</button>
-
-</div>
-
-<input id="nama" placeholder="Nama pelanggan">
-
-<br><br>
-
-<textarea id="catatan"
-
-placeholder="Catatan">
-
-</textarea>
-
-<br><br>
-
-<button onclick="pesan()">
-
-Pesan Sekarang
-
-</button>
 
 <script>
+const sambal = [
+  "Sambal Terasi",
+  "Sambal Matah",
+  "Sambal Cobek",
+  "Sambal Rica-Rica",
+  "Sambal Dabu-Dabu",
+  "Sambal Kecap",
+  "Sambal Parape'",
+  "Sambal Chili Padi"
+];
 
-let daftar=[];
+const makananBerat = [
+  ["Ikan Sunu Kecil",25000],
+  ["Ikan Sunu Besar",35000],
+  ["Ikan Tuna",20000],
+  ["Ikan Bandeng",35000],
+  ["Ikan Kakap Merah",25000],
+  ["Ikan Kaneke Hitam",25000],
+  ["Ikan Kaneke Putih Kecil",35000],
+  ["Ikan Kaneke Putih Besar",50000],
+  ["Ikan Lele",20000],
+  ["Ikan Nila",25000],
+  ["Ikan Mujair",25000],
+  ["Ikan Katamba",20000],
+  ["Ayam Bakar",15000],
+  ["Ayam Goreng",15000],
+  ["Kerang Tumis",25000],
+  ["Udang Goreng Tepung",30000],
+  ["Ayam Kecap",15000],
+  ["Udang Saus Padang",30000]
+];
 
-function tambah(menu){
+const laukTambahan = [
+  ["Perkedel Jagung",20000],
+  ["Tempe Orek",15000],
+  ["Capcay",20000],
+  ["Lawa Mairo",25000],
+  ["Lawa Udang",25000],
+  ["Laha Lawi",20000],
+  ["Sayur Sop",15000],
+  ["Sayur Bening Bayam",15000],
+  ["Sayur Asem",15000],
+  ["Sayur Tumis",15000],
+  ["Sayur Lodeh",15000]
+];
 
-daftar.push(menu);
+let cart = [];
+let total = 0;
 
-alert(menu+" ditambahkan");
-
+function formatRupiah(angka){
+  return angka.toLocaleString("id-ID");
 }
 
-function pesan(){
+function tampilkanMenu(){
+  const berat = document.getElementById("makananBerat");
 
-let nama=document.getElementById("nama").value;
+  makananBerat.forEach((item, index) => {
+    let opsiSambal = sambal.map(s => `<option value="${s}">${s}</option>`).join("");
 
-let catatan=document.getElementById("catatan").value;
+    berat.innerHTML += `
+      <div class="menu">
+        <h3>${item[0]}</h3>
+        <p>Rp${formatRupiah(item[1])}</p>
+        <label>Pilih Sambal:</label>
+        <select id="sambal${index}">
+          <option value="">-- Pilih 1 Sambal --</option>
+          ${opsiSambal}
+        </select>
+        <button onclick="tambahMakanan('${item[0]}', ${item[1]}, ${index})">Tambah</button>
+      </div>
+    `;
+  });
 
-let text=
+  const lauk = document.getElementById("laukTambahan");
 
-"Halo MANRE SEAFOOD%0A%0A"+
-
-"Nama: "+nama+"%0A"+
-
-"Pesanan: "+daftar.join(", ")+"%0A"+
-
-"Catatan: "+catatan;
-
-window.open(
-
-"https://wa.me/6282195901117?text="+text
-
-);
-
+  laukTambahan.forEach(item => {
+    lauk.innerHTML += `
+      <div class="menu">
+        <h3>${item[0]}</h3>
+        <p>Rp${formatRupiah(item[1])}</p>
+        <button onclick="tambahLauk('${item[0]}', ${item[1]})">Tambah</button>
+      </div>
+    `;
+  });
 }
 
+function tambahMakanan(nama, harga, index){
+  let pilihanSambal = document.getElementById("sambal"+index).value;
+
+  if(pilihanSambal === ""){
+    alert("Pilih sambal dulu ya");
+    return;
+  }
+
+  cart.push(`${nama} - ${pilihanSambal} - Rp${formatRupiah(harga)}`);
+  total += harga;
+  updateCart();
+}
+
+function tambahLauk(nama, harga){
+  cart.push(`${nama} - Rp${formatRupiah(harga)}`);
+  total += harga;
+  updateCart();
+}
+
+function updateCart(){
+  document.getElementById("cartList").innerHTML = cart.map(item => `<li>${item}</li>`).join("");
+  document.getElementById("total").innerText = formatRupiah(total);
+}
+
+function kirimWA(){
+  let nama = document.getElementById("nama").value;
+  let catatan = document.getElementById("catatan").value;
+
+  if(nama === ""){
+    alert("Isi nama pelanggan dulu ya");
+    return;
+  }
+
+  if(cart.length === 0){
+    alert("Keranjang masih kosong");
+    return;
+  }
+
+  let pesan =
+`Halo MANRE SEAFOOD, saya mau pesan:
+
+Nama: ${nama}
+
+Pesanan:
+${cart.map((item, i) => `${i+1}. ${item}`).join("\n")}
+
+Total: Rp${formatRupiah(total)}
+
+Catatan:
+${catatan}`;
+
+  window.open("https://wa.me/6282195901117?text=" + encodeURIComponent(pesan));
+}
+
+tampilkanMenu();
 </script>
 
 </body>
-
 </html>
